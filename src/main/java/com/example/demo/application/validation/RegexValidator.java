@@ -18,8 +18,8 @@ public class RegexValidator implements RowValidator {
     public ValidationResult validate(Map<String, String> rowMap, long rowNumber) {
         ValidationResult r = new ValidationResult();
         String v = rowMap.get(field);
-        if ( v != null && !v.isBlank() && !pattern.matcher(v).matches()){
-            r.add(field,message);
+        if (v != null && !v.isBlank() && !pattern.matcher(v).matches()) {
+            r.add(field, message);
         }
         return r;
     }

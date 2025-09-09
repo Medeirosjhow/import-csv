@@ -15,6 +15,10 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
+/**
+ * Pipeline genérica de ingestão: parse -> validação -> mapeamento -> sink.
+ * Responsabilidade: orquestrar o fluxo, contar métricas de sucesso/erro e não conhecer detalhes de domínio.
+ */
 public class IngestionPipeline<T> {
     private static final Logger log = LoggerFactory.getLogger(IngestionPipeline.class);
 
@@ -25,12 +29,12 @@ public class IngestionPipeline<T> {
         T map(Map<String, String> row, long rowNumber);
     }
 
-    public IngestionPipeline(CsvReader reader, Charset charset){
+    public IngestionPipeline(CsvReader reader, Charset charset) {
         this.reader = reader;
         this.charset = charset;
     }
 
-    public UploadSummary run(InputStream in, RowMapper<T> mapper, RowValidator validator, Consumer<T> sink){
+    public com.example.demo.api.dto.UploadSummary run(InputStream in, RowMapper<T> mapper, RowValidator validator, Consumer<T> sink) {
         AtomicLong total = new AtomicLong();
         AtomicLong ok = new AtomicLong();
         AtomicLong err = new AtomicLong();
@@ -39,19 +43,19 @@ public class IngestionPipeline<T> {
             long n = total.incrementAndGet();
             Map<String, String> map = row.asMap();
 
-            ValidationResult vr = validator != null ? validator.validate(map, n) : new ValidationResult();
-            if (!vr.isValid()){
+            ValidationResult vr = (validator != null) ? validator.validate(map, n) : new ValidationResult();
+            if (!vr.isValid()) {
                 err.incrementAndGet();
                 vr.errors().forEach(e -> log.warn("Validação falhou linha {}: {} -> {}", n, e.field(), e.message()));
-                return; // pula a linha inválida (indepotência)
+                return; // pula a linha inválida (idempotência)
             }
             try {
                 T obj = mapper.map(map, n);
                 sink.accept(obj);
                 ok.incrementAndGet();
-            } catch (RuntimeException ex){
+            } catch (RuntimeException ex) {
                 err.incrementAndGet();
-                log.warn("Falha ao mapear/proessar linha {}: {} | row={}", n, ex.getMessage(), map);
+                log.warn("Falha ao mapear/processar linha {}: {} | row={}", n, ex.getMessage(), map);
             }
         });
         return new UploadSummary(total.get(), ok.get(), err.get());

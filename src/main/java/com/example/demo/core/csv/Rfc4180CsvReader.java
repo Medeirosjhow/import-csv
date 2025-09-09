@@ -4,10 +4,11 @@ import java.io.*;
 import java.util.*;
 import java.util.function.Consumer;
 
+
 /**
  * Parser nativo RFC 4180 (estrito):
- * - Delimitador por caractere (configurável).
- * - Aspas duplas; aspas escapadas por "" ; aspas só podem abrir no início do campo.
+ * - Delimitador por caractere (padrão ',').
+ * - Aspas duplas; aspas escapadas por ""; aspas só podem abrir no início do campo.
  * - CRLF/LF; suporta quebras de linha dentro de campos aspados.
  * - EOF dentro de aspas lança erro.
  * - Linhas em branco opcionais para pular.
@@ -31,7 +32,6 @@ public class Rfc4180CsvReader implements CsvReader {
             if (header == null || header.isEmpty()) {
                 throw new CsvParseException("Header ausente ou vazio");
             }
-
             // Remove BOM (UTF-8) do primeiro header, se presente
             if (!header.isEmpty() && !header.get(0).isEmpty() && header.get(0).charAt(0) == '\uFEFF') {
                 header.set(0, header.get(0).substring(1));
@@ -51,10 +51,6 @@ public class Rfc4180CsvReader implements CsvReader {
         }
     }
 
-    /**
-     * Lê um registro (linha lógica), respeitando aspas e CRLF/LF.
-     * Pode consumir múltiplas linhas físicas quando há quebras dentro de campos aspados.
-     */
     private List<String> readRecord(BufferedReader br) throws IOException {
         List<String> out = new ArrayList<>();
         StringBuilder cur = new StringBuilder();
@@ -67,14 +63,12 @@ public class Rfc4180CsvReader implements CsvReader {
         while (true) {
             br.mark(1);
             ch = br.read();
-
-            // EOF
             if (ch == -1) {
                 if (inQuotes) {
                     throw new CsvParseException("Campo entre aspas não foi fechado antes do EOF");
                 }
                 if (!readAny && out.isEmpty() && cur.length() == 0) {
-                    return null; // EOF sem nada lido
+                    return null; // EOF sem nada
                 }
                 out.add(cur.toString());
                 columns++;
@@ -92,8 +86,7 @@ public class Rfc4180CsvReader implements CsvReader {
                     br.mark(1);
                     int next = br.read();
                     if (next == cfg.quote) {
-                        // aspas escapada: "" -> "
-                        cur.append(cfg.quote);
+                        cur.append(cfg.quote); // aspas escapada
                         enforceFieldLimit(cur.length());
                     } else {
                         inQuotes = false;
@@ -104,7 +97,6 @@ public class Rfc4180CsvReader implements CsvReader {
                     enforceFieldLimit(cur.length());
                 }
             } else {
-                // Fora de aspas
                 if (c == cfg.quote) {
                     if (cur.length() == 0) {
                         inQuotes = true; // só permite abrir aspas no início do campo
@@ -119,7 +111,11 @@ public class Rfc4180CsvReader implements CsvReader {
                 } else if (c == '\n') {
                     if (!curHasData(out, cur) && cfg.skipBlankLines) {
                         // linha em branco → reinicia contadores do registro e continua
-                        readAny = false; columns = 0; recordChars = 0; cur.setLength(0); out.clear();
+                        readAny = false;
+                        columns = 0;
+                        recordChars = 0;
+                        cur.setLength(0);
+                        out.clear();
                         continue;
                     }
                     out.add(cur.toString());
@@ -131,7 +127,11 @@ public class Rfc4180CsvReader implements CsvReader {
                     int next = br.read();
                     if (next != '\n' && next != -1) br.reset();
                     if (!curHasData(out, cur) && cfg.skipBlankLines) {
-                        readAny = false; columns = 0; recordChars = 0; cur.setLength(0); out.clear();
+                        readAny = false;
+                        columns = 0;
+                        recordChars = 0;
+                        cur.setLength(0);
+                        out.clear();
                         continue;
                     }
                     out.add(cur.toString());
@@ -147,8 +147,7 @@ public class Rfc4180CsvReader implements CsvReader {
     }
 
     private boolean curHasData(List<String> out, StringBuilder cur) {
-        // true se não for linha totalmente vazia
-        return !(out.isEmpty() && cur.length() == 0);
+        return !(out.isEmpty() && cur.length() == 0); // true se não for linha totalmente vazia
     }
 
     private void enforceFieldLimit(int len) {

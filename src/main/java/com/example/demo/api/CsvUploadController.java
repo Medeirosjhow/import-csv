@@ -18,7 +18,12 @@ import java.io.IOException;
 @RequestMapping(path = "/api/v1/csv")
 @RequiredArgsConstructor
 @Slf4j
+/**
+ * Controller REST para upload e ingestão de CSV.
+ * Expõe endpoints para multipart/form-data e text/csv.
+ */
 public class CsvUploadController {
+
 
     private final UserCsvService userCsvService;
 
@@ -43,7 +48,7 @@ public class CsvUploadController {
         }
         String filename = file.getOriginalFilename();
         if (!StringUtils.hasText(filename) || !filename.toLowerCase().endsWith(".csv")){
-            throw new IllegalArgumentException("Arquivo deve ter extensão . csv");
+            throw new IllegalArgumentException("Arquivo deve ter extensão .csv");
         }
         String contentType = file.getContentType();
         if (contentType != null && !(contentType.contains("csv") || contentType.contains("text"))){

@@ -37,9 +37,9 @@ public class UserCsvService {
 
 
         RowValidator validator = new CompositeValidator(List.of(
-                new RequiredFieldsValidator("id", "name", "email", "birthDate"),
-                new RegexValidator("email", "^[^@]+@[^@]+\\.[^@]+$", "Formato de e-mail inválido")
-));
+            new RequiredFieldsValidator("id", "name", "email", "birthDate"),
+            new RegexValidator("email", "^[^@]+@[^@]+\\.[^@]+$", "Formato de e-mail inválido")
+        ));
 
 
         return pipeline.run(inputStream, new UserRecordMapper(), validator, sink);

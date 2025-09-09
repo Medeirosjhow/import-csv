@@ -17,9 +17,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> badRequest(IllegalArgumentException ex) {
         log.warn("[400] {}", ex.getMessage());
         return ResponseEntity.badRequest().body(Map.of(
-                "status", 400,
-                "error", "Bad Request",
-                "message", ex.getMessage()
+            "status", 400,
+            "error", "Bad Request",
+            "message", ex.getMessage()
         ));
     }
 
@@ -27,9 +27,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> unprocessable(CsvParseException ex) {
         log.warn("[422] {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(Map.of(
-                "status", 422,
-                "error", "Unprocessable Entity",
-                "message", ex.getMessage()
+            "status", 422,
+            "error", "Unprocessable Entity",
+            "message", ex.getMessage()
         ));
     }
 
@@ -37,9 +37,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> generic(Exception ex) {
         log.error("[500] {}", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
-                "status", 500,
-                "error", "Internal Server Error",
-                "message", "Erro inesperado. Consulte os logs."
+            "status", 500,
+            "error", "Internal Server Error",
+            "message", "Erro inesperado. Consulte os logs."
         ));
     }
 }

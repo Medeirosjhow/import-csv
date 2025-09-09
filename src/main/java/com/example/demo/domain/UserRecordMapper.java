@@ -7,9 +7,14 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
 
+/**
+ * Mapeia uma linha CSV (mapa coluna->valor) para {@link UserRecord}.
+ * Responsável apenas por conversão e validação de formato/campo obrigatório.
+ */
 public class UserRecordMapper implements RowMapper<UserRecord> {
-    private static final DateTimeFormatter ISO = DateTimeFormatter.ISO_LOCAL_DATE;        // yyyy/MM/dd
-    private static final DateTimeFormatter BR  = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    private static final DateTimeFormatter ISO = DateTimeFormatter.ISO_LOCAL_DATE;        // yyyy-MM-dd
+    private static final DateTimeFormatter BR = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     @Override
     public UserRecord map(Map<String, String> row, long rowNumber) {
@@ -22,7 +27,9 @@ public class UserRecordMapper implements RowMapper<UserRecord> {
 
     private static String required(Map<String, String> row, String key) {
         String v = row.get(key);
-        if (v == null || v.trim().isEmpty()) throw new IllegalArgumentException("Campo obrigatório: " + key);
+        if (v == null || v.trim().isEmpty()) {
+            throw new IllegalArgumentException("Campo obrigatório: " + key);
+        }
         return v.trim();
     }
 
@@ -35,6 +42,7 @@ public class UserRecordMapper implements RowMapper<UserRecord> {
     }
 
     private static LocalDate parseDate(String v, String key) {
+        // Aceita yyyy-MM-dd e dd/MM/yyyy
         try {
             return LocalDate.parse(v, ISO);
         } catch (DateTimeParseException e1) {
