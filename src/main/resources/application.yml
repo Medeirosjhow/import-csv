@@ -1,0 +1,36 @@
+server:
+  port: 8082
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  logging:
+    level:
+      root: INFO
+      com.example.demo: INFO
+    pattern:
+      console: "%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n"
+
+  datasource:
+    url: jdbc:h2:mem:testdb   # ou jdbc:h2:file:./data/testdb (para persistir em arquivo)
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true           # habilita o console web do H2
+      path: /h2-console       # URL para acessar o console
+  jpa:
+    hibernate:
+      ddl-auto: update        # opções: none, validate, update, create, create-drop
+    show-sql: true
+csv:
+  permissive-quotes: true
+  delimiter: ";" # pode ser ';' para planilhas BR/EU
+  quote: '"' # caractere de aspas
+  charset: UTF-8 # nome do charset
+  skip-blank-lines: true # pular linhas completamente vazias
+  max-columns: 2000 # limite defensivo de colunas
+  max-field-length: 1048576 # 1 MiB por campo
+  max-record-length: 10485760 # 10 MiB por registro (linha lógica)
